@@ -1,0 +1,182 @@
+<div class="course-details-container">
+  <div class="container py-5">
+    <!-- Back Button -->
+    <button class="btn btn-outline-primary mb-4" (click)="goBack()">
+      <i class="bi bi-arrow-left me-2"></i> Back to Courses
+    </button>
+
+    <!-- Loading State -->
+    @if (loading) {
+      <div class="row justify-content-center">
+        <div class="col-12 text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="mt-3">Loading course details...</p>
+        </div>
+      </div>
+    }
+
+    <!-- Error State -->
+    @if (error) {
+      <div class="alert alert-danger" role="alert">
+        {{ error }}
+      </div>
+    }
+
+    <!-- Course Details -->
+    @if (course && !loading && !error) {
+      <!-- Course Header -->
+      <div class="course-header mb-4">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="d-flex align-items-center mb-3">
+              @if (course?.course_category) {
+                <span class="badge bg-primary me-2">{{ course.course_category.category_name }}</span>
+              }
+              @if (course?.is_bookmarked) {
+                <span class="badge bg-warning">
+                  <i class="bi bi-bookmark-fill me-1"></i>Bookmarked
+                </span>
+              }
+            </div>
+            <h1 class="display-5 mb-3">{{ course?.course_name }}</h1>
+ <div class="d-flex">
+  @if (course?.course_description && course.course_description.length > 200) {
+    <p class="lead text-muted mb-4"
+       [innerHTML]="(course.course_description ?? '').slice(0, 200) + '&hellip;'">
+    </p>
+  } @else {
+    <p class="lead text-muted mb-4"
+       [innerHTML]="course?.course_description ?? 'No description available'">
+    </p>
+  }
+</div>
+            <div class="course-meta">
+              <div class="meta-item">
+                <i class="bi bi-person-circle"></i>
+                <span>{{ course?.course_author || 'Unknown Author' }}</span>
+              </div>
+              <div class="meta-item">
+                <i class="bi bi-clock"></i>
+                <span>{{ course?.course_duration ? getFormattedDuration(course.course_duration) : 'Duration not set' }}</span>
+              </div>
+              <div class="meta-item">
+                <i class="bi bi-collection-play"></i>
+                <span>{{ course?.lecture_count || 0 }} lectures</span>
+              </div>
+              <div class="meta-item">
+                <i class="bi bi-globe"></i>
+                <span>{{ course?.course_language || 'Not specified' }}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-lg-4">
+            @if (course?.course_thumbnail) {
+              <div class="course-thumbnail-container">
+                <img [src]="course.course_thumbnail" 
+                     [alt]="course?.course_name || 'Course thumbnail'" 
+                     class="course-thumbnail">
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Course Content -->
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <!-- Course Status -->
+          <div class="card mb-4">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h5 class="card-title mb-0">Course Status</h5>
+                </div>
+                <div class="badge" [class.bg-success]="course?.is_published" [class.bg-warning]="!course?.is_published">
+                  {{ course?.is_published ? 'Published' : 'Draft' }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+      @if (course && course.course_reviews && course.course_reviews.length > 0) {
+  
+            <div class="card">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                  <h5 class="card-title mb-0">Course Reviews</h5>
+                  <div class="rating-badge"> 
+                    <i class="bi bi-star-fill text-warning me-1"></i>
+                    {{ course.average_rating.toFixed(1) }}
+                  </div>
+                </div>
+
+                <div class="reviews-container">
+                  @for (review of course.course_reviews; track review.id) {
+                    <div class="review-item">
+                      <div class="review-header">
+                        <h6 class="review-title mb-1">{{ review.review_title }}</h6>
+                        <div class="review-rating">
+                          @for (star of [1,2,3,4,5]; track star) {
+                            <i class="bi" 
+                               [class.bi-star-fill]="star <= review.rating"
+                               [class.bi-star]="star > review.rating"
+                               [class.text-warning]="star <= review.rating"></i>
+                          }
+                        </div>
+                      </div>
+                      <p class="review-body mb-2">{{ review.review_body }}</p>
+                      <small class="text-muted">{{ getFormattedDate(review.created_date) }}</small>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Course Sidebar -->
+        <div class="col-lg-4">
+          <div class="card course-sidebar">
+            <div class="card-body">
+              <h5 class="card-title mb-4">Course Information</h5>
+              
+              <div class="info-list">
+                <div class="info-item">
+                  <i class="bi bi-calendar-check"></i>
+                  <div>
+                    <small class="text-muted d-block">Created</small>
+                    {{ course?.course_created_date ? getFormattedDate(course.course_created_date) : 'Not available' }}
+                  </div>
+                </div>
+                <div class="info-item">
+                  <i class="bi bi-calendar-event"></i>
+                  <div>
+                    <small class="text-muted d-block">Last Updated</small>
+                    {{ course?.course_updated_date ? getFormattedDate(course.course_updated_date) : 'Not available' }}
+                  </div>
+                </div>
+                <div class="info-item">
+                  <i class="bi bi-globe"></i>
+                  <div>
+                    <small class="text-muted d-block">Category</small>
+                    {{ course?.course_category?.category_name || 'Uncategorized' }}
+                  </div>
+                </div>
+                <div class="info-item">
+                  <i class="bi bi-shield-check"></i>
+                  <div>
+                    <small class="text-muted d-block">Visibility</small>
+                    {{ course?.is_public ? 'Public' : 'Private' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

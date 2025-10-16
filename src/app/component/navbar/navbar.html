@@ -1,0 +1,22 @@
+<nav class="navbar mb-4">
+    <div class="navbar-container">
+        <div class="navbar-brand">
+            <a routerLink="/" class="logo">
+                <i class="bi bi-book me-2"></i>
+                <span class="brand-text">SmartLearn</span>
+            </a>
+        </div>
+        @if (isLoggedIn()) {
+            <div class="navbar-menu">
+                <a routerLink="/courses" class="nav-link">
+                    <i class="bi bi-collection me-1"></i>
+                    Courses
+                </a>
+                <button class="nav-button" (click)="logout()">
+                    <i class="bi bi-box-arrow-right me-1"></i>
+                    Logout
+                </button>
+            </div>
+        }
+    </div>
+</nav>

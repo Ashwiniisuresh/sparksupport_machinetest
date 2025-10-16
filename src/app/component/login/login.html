@@ -1,0 +1,72 @@
+<div class="login-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow-lg border-0 rounded-lg mt-5">
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <h3 class="mb-0">Welcome Back!</h3>
+                        <p class="text-white-50 mb-0">Sign in to access your courses</p>
+                    </div>
+                    <div class="card-body p-4">
+                        @if (error) {
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                {{ error }}
+                                <button type="button" class="btn-close" (click)="error = null"></button>
+                            </div>
+                        }
+
+                        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="needs-validation">
+                            <div class="form-floating mb-3">
+                                <input 
+                                    type="email" 
+                                    class="form-control" 
+                                    [class.is-invalid]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched"
+                                    id="username" 
+                                    formControlName="username" 
+                                    placeholder="Email"
+                                    autocomplete="email">
+                                <label for="username">Email address</label>
+                                @if (loginForm.get('username')?.invalid && loginForm.get('username')?.touched) {
+                                    <div class="invalid-feedback">
+                                        {{ getErrorMessage('username') }}
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <input 
+                                    type="password" 
+                                    class="form-control" 
+                                    [class.is-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+                                    id="password" 
+                                    formControlName="password" 
+                                    placeholder="Password"
+                                    autocomplete="current-password">
+                                <label for="password">Password</label>
+                                @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+                                    <div class="invalid-feedback">
+                                        {{ getErrorMessage('password') }}
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button 
+                                    type="submit" 
+                                    class="btn btn-primary py-3"
+                                    [disabled]="loginForm.invalid || isLoading">
+                                    @if (isLoading) {
+                                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                        Signing in...
+                                    } @else {
+                                        Sign In
+                                    }
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
